@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Attack Classification Details - AI-IDS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title"><i class="bi bi-shield-exclamation me-2" style="color:var(--danger)"></i>Attack
+                Details</h1>
+            <p class="page-subtitle">Classification explanation and log context</p>
+        </div>
+        <a href="{% url 'detection:results' result.traffic_file.id %}" class="btn-ids-outline">
+            <i class="bi bi-arrow-left me-1"></i> Back to Results
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="ids-card h-100">
+            <div class="ids-card-title"><i class="bi bi-robot"></i> AI Model Classification</div>
+
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-3"
+                style="border-bottom: 1px solid var(--border);">
+                <div>
+                    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">Predicted Label</div>
+                    <div style="font-size:22px;font-weight:700;color:var(--danger);text-transform:uppercase;">
+                        {{ result.predicted_label }}
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">Confidence Score</div>
+                    <div style="font-size:22px;font-weight:700;color:var(--text-primary);">
+                        {% widthratio result.confidence_score 1 100 %}%
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-sm); padding: 16px;">
+                <h6 style="color: var(--danger); font-weight: 700; font-size: 14px; margin-bottom: 8px;">
+                    <i class="bi bi-info-circle-fill me-1"></i> What is this attack?
+                </h6>
+                <p style="font-size: 14px; line-height: 1.6; color: var(--text-primary); margin-bottom: 0;">
+                    {{ clarification }}
+                </p>
+            </div>
+
+            <div class="mt-4">
+                <div class="ids-card-title" style="font-size: 11px;"><i class="bi bi-graph-up"></i> Detection Context
+                </div>
+                <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--text-secondary);">
+                    <li style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Model Used:</strong> {{
+                        result.model_used }}</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">File Analyzed:</strong>
+                        {{ result.traffic_file.filename }}</li>
+                    <li style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">Timestamp:</strong> {{
+                        result.detected_at|date:"M d, Y H:i:s" }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="ids-card h-100">
+            <div class="ids-card-title"><i class="bi bi-file-earmark-text"></i> Traffic Log Reference</div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                This classification was made based on the network traffic features extracted from row <strong>#{{
+                    result.row_index }}</strong> in the uploaded file.
+            </p>
+
+            <div
+                style="background: var(--bg-card2); border-radius: var(--radius-sm); padding: 20px; text-align: center; border: 1px dashed var(--border);">
+                <i class="bi bi-braces" style="font-size: 48px; color: var(--text-muted); opacity: 0.5;"></i>
+                <h6 style="margin-top: 12px; font-weight: 600; color: var(--text-primary);">Feature Extraction Details
+                </h6>
+                <p style="font-size: 12px; color: var(--text-muted); max-width: 250px; margin: 8px auto 0;">
+                    The model evaluated 41 distinct network features (e.g., protocol type, byte counts, flags) to arrive
+                    at this classification.
+                </p>
+            </div>
+
+            <div class="mt-4 p-3"
+                style="background: rgba(129, 140, 248, 0.05); border-left: 3px solid var(--accent); border-radius: 4px;">
+                <p style="font-size: 12px; color: var(--text-secondary); margin: 0;">
+                    <i class="bi bi-lightbulb-fill" style="color: var(--warning);"></i>
+                    <strong>Analyst Recommendation:</strong> If the confidence score is high (>85%), verify the source
+                    IP in your network logs and consider immediate containment measures.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

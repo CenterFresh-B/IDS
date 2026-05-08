@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div class="auth-card" style="max-width:480px;">
+    <div class="auth-logo">
+        <div class="auth-logo-icon"><i class="bi bi-shield-plus-fill"></i></div>
+        <div>
+            <div class="auth-logo-text">AI-IDS</div>
+            <div class="auth-logo-sub">Intrusion Detection System</div>
+        </div>
+    </div>
+    <p class="auth-title">Create Account</p>
+    <p class="auth-subtitle">Join the security platform</p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-danger py-2 small border-0 mb-3"
+        style="background:rgba(239,68,68,0.15);color:#f87171;border-radius:8px;">
+        <i class="bi bi-exclamation-circle me-1"></i> {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'accounts:register' %}">
+        {% csrf_token %}
+        <div class="row g-3 mb-3">
+            <div class="col-12">
+                <label class="form-label-ids">Username</label>
+                <input type="text" name="username" class="form-control-ids" placeholder="Choose a username" required
+                    autofocus>
+            </div>
+            <div class="col-12">
+                <label class="form-label-ids">Email Address</label>
+                <input type="email" name="email" class="form-control-ids" placeholder="your@email.com" required>
+            </div>
+            <div class="col-6">
+                <label class="form-label-ids">Password</label>
+                <input type="password" name="password" class="form-control-ids" placeholder="Min 6 chars" required
+                    minlength="6">
+            </div>
+            <div class="col-6">
+                <label class="form-label-ids">Confirm Password</label>
+                <input type="password" name="password2" class="form-control-ids" placeholder="Repeat password" required>
+            </div>
+            <div class="col-12">
+                <label class="form-label-ids">Organization (optional)</label>
+                <input type="text" name="organization" class="form-control-ids" placeholder="Your company/org">
+            </div>
+        </div>
+        <button type="submit" class="btn-ids-primary w-100">
+            <i class="bi bi-person-plus me-2"></i>Create Account
+        </button>
+    </form>
+    <div class="text-center mt-4">
+        <span style="color:var(--text-muted);font-size:13px;">Already have an account?</span>
+        <a href="{% url 'accounts:login' %}"
+            style="color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;margin-left:6px;">Sign In</a>
+    </div>
+</div>
+{% endblock %}

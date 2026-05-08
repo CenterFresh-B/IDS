@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block auth_content %}
+<div class="auth-card">
+    <div class="auth-logo">
+        <div class="auth-logo-icon"><i class="bi bi-shield-lock-fill"></i></div>
+        <div>
+            <div class="auth-logo-text">AI-IDS</div>
+            <div class="auth-logo-sub">Intrusion Detection System</div>
+        </div>
+    </div>
+    <p class="auth-title">Welcome Back</p>
+    <p class="auth-subtitle">Sign in to your security dashboard</p>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-danger py-2 small border-0 mb-3"
+        style="background:rgba(239,68,68,0.15);color:#f87171;border-radius:8px;">
+        <i class="bi bi-exclamation-circle me-1"></i> {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label-ids">Username</label>
+            <input type="text" name="username" class="form-control-ids" placeholder="Enter username" required autofocus>
+        </div>
+        <div class="mb-4">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <label class="form-label-ids" style="margin-bottom:0;">Password</label>
+                <a href="{% url 'accounts:password_reset' %}" style="font-size:12px;color:var(--accent);text-decoration:none;">Forgot password?</a>
+            </div>
+            <input type="password" name="password" class="form-control-ids" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn-ids-primary w-100">
+            <i class="bi bi-shield-lock me-2"></i>Sign In
+        </button>
+    </form>
+    <div class="text-center mt-4">
+        <span style="color:var(--text-muted);font-size:13px;">Don't have an account?</span>
+        <a href="{% url 'accounts:register' %}"
+            style="color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;margin-left:6px;">Register</a>
+    </div>
+</div>
+{% endblock %}

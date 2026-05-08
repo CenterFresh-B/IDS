@@ -1,0 +1,8 @@
+{
+  "model": "DNN",
+  "accuracy": 0.9967056955745187,
+  "precision": 0.9976066330455594,
+  "recall": 0.9953095684803002,
+  "f1_score": 0.9964567769477054,
+  "dataset": "NSL-KDD Synthetic"
+}

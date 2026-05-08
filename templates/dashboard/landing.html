@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-IDS — AI-Powered Intrusion Detection System</title>
+    <meta name="description"
+        content="Detect network intrusions using deep learning. Upload traffic data and get instant AI-powered analysis.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+
+<body>
+    <div class="landing-bg">
+        <!-- Nav -->
+        <nav
+            style="padding:16px 40px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);">
+            <div class="auth-logo" style="margin:0;">
+                <div class="auth-logo-icon" style="width:38px;height:38px;font-size:18px;"><i
+                        class="bi bi-shield-lock-fill"></i></div>
+                <div class="auth-logo-text" style="font-size:18px;">AI-IDS</div>
+            </div>
+            <div style="display:flex;gap:12px;">
+                <a href="{% url 'accounts:login' %}" class="btn-ids-outline">Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="btn-ids-primary"
+                    style="text-decoration:none;padding:9px 20px;">Get Started</a>
+            </div>
+        </nav>
+
+        <!-- Hero -->
+        <div class="landing-hero">
+            <div class="hero-badge">
+                <i class="bi bi-cpu-fill"></i> Powered by Deep Learning · DNN + LSTM
+            </div>
+            <h1 class="hero-title">
+                AI-Powered Network<br>Intrusion Detection
+            </h1>
+            <p class="hero-sub">
+                Detect malicious network traffic in real-time with deep learning intelligence.
+                Upload your network data, trigger detection, and get instant, accurate classification
+                of normal and attack traffic with confidence scores.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'accounts:register' %}" class="btn-ids-primary"
+                    style="text-decoration:none;font-size:15px;padding:12px 28px;">
+                    <i class="bi bi-shield-check me-2"></i>Start Detection
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn-ids-outline" style="font-size:15px;padding:12px 28px;">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                </a>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="landing-features">
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:var(--accent)"><i class="bi bi-robot"></i></div>
+                <div class="feature-card-title">Deep Neural Network</div>
+                <div class="feature-card-text">4-layer DNN trained on NSL-KDD dataset classifies traffic into Normal,
+                    DoS, Probe, R2L, and U2R categories.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:var(--accent2)"><i class="bi bi-cloud-upload-fill"></i>
+                </div>
+                <div class="feature-card-title">File-Based Detection</div>
+                <div class="feature-card-text">Upload any CSV network traffic file. The system preprocesses, normalizes,
+                    and runs inference instantly.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:var(--warning)"><i
+                        class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="feature-card-title">Smart Alerting</div>
+                <div class="feature-card-text">Auto-generated alerts with severity classification
+                    (Critical/High/Medium/Low) based on confidence scores.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:var(--success)"><i class="bi bi-bar-chart-fill"></i></div>
+                <div class="feature-card-title">Visual Dashboard</div>
+                <div class="feature-card-text">Real-time charts showing attack distribution, severity breakdown, and
+                    historical detection trends.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:#f87171"><i class="bi bi-database-lock-fill"></i></div>
+                <div class="feature-card-title">Persistent Logging</div>
+                <div class="feature-card-text">Every detection is logged with timestamp, attack type, confidence score,
+                    and analyst acknowledgment.</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-card-icon" style="color:#a78bfa"><i class="bi bi-code-square"></i></div>
+                <div class="feature-card-title">REST API</div>
+                <div class="feature-card-text">Full DRF-based REST API with JWT authentication for integration with
+                    external monitoring systems.</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div
+            style="text-align:center;padding:24px;color:var(--text-muted);font-size:12px;border-top:1px solid var(--border);">
+            © 2026 AI-IDS · Built with Django, DRF, scikit-learn · NSL-KDD Dataset
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

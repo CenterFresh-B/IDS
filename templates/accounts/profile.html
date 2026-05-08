@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Profile — AI-IDS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="bi bi-person-circle me-2" style="color:var(--accent)"></i>My Profile</h1>
+    <p class="page-subtitle">Your account information</p>
+</div>
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="ids-card">
+            <div style="text-align:center;padding:16px 0 24px;">
+                <div
+                    style="width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;margin:0 auto 16px;">
+                    {{ user.username|first|upper }}
+                </div>
+                <div style="font-size:20px;font-weight:700;">{{ user.username }}</div>
+                <div style="font-size:13px;color:var(--text-muted);">{{ user.email }}</div>
+                <div class="mt-2"><span class="badge-completed" style="font-size:12px;">{{ user.role|title }}</span>
+                </div>
+            </div>
+            <hr style="border-color:var(--border);">
+            <div style="display:flex;flex-direction:column;gap:12px;padding-top:12px;">
+                <div style="display:flex;justify-content:space-between;">
+                    <span style="font-size:12px;color:var(--text-muted);">Organization</span>
+                    <span style="font-size:13px;">{{ user.organization|default:"Not set" }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                    <span style="font-size:12px;color:var(--text-muted);">Member Since</span>
+                    <span style="font-size:13px;">{{ user.date_joined|date:"M d, Y" }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                    <span style="font-size:12px;color:var(--text-muted);">Status</span>
+                    <span class="badge-normal" style="font-size:11px;">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="ids-card">
+            <div class="ids-card-title"><i class="bi bi-bar-chart"></i> Your Activity</div>
+            {% with user.traffic_files.count as file_count %}
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-files"></i></div>
+                        <div>
+                            <div class="stat-value">{{ file_count }}</div>
+                            <div class="stat-label">Files Uploaded</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon yellow"><i class="bi bi-bell"></i></div>
+                        <div>
+                            <div class="stat-value">{{ user.acknowledged_alerts.count }}</div>
+                            <div class="stat-label">Alerts Handled</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+        </div>
+        <div class="ids-card mt-3">
+            <div class="ids-card-title"><i class="bi bi-gear"></i> Quick Actions</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="{% url 'detection:upload' %}" class="btn-ids-primary"
+                    style="text-decoration:none;font-size:13px;padding:8px 18px;">
+                    <i class="bi bi-upload me-1"></i> New Scan
+                </a>
+                <a href="{% url 'alerts:list' %}" class="btn-ids-outline" style="font-size:13px;padding:8px 18px;">
+                    <i class="bi bi-bell me-1"></i> View Alerts
+                </a>
+                <a href="{% url 'accounts:logout' %}"
+                    style="color:var(--text-danger-soft);font-size:13px;text-decoration:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(239,68,68,0.3);border-radius:8px;background:rgba(239,68,68,0.05)">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+                <form method="POST" action="{% url 'accounts:clear_data' %}" onsubmit="return confirm('Are you sure you want to clear all past analysis data? This cannot be undone.');" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" style="color:var(--text-danger-soft);font-size:13px;text-decoration:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(239,68,68,0.3);border-radius:8px;background:rgba(239,68,68,0.05);cursor:pointer;height:100%;">
+                        <i class="bi bi-trash"></i> Clear Analysis Data
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

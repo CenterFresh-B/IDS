@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Security Alerts — AI-IDS{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 class="page-title"><i class="bi bi-exclamation-triangle-fill me-2" style="color:var(--warning)"></i>Security
+            Alerts</h1>
+        <p class="page-subtitle">Detected intrusion events and their severity levels</p>
+    </div>
+    <a href="{% url 'alerts:logs' %}" class="btn-ids-outline"><i class="bi bi-journal-text me-1"></i>System Logs</a>
+</div>
+
+<!-- Severity Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-radioactive"></i></div>
+            <div>
+                <div class="stat-value">{{ critical_count }}</div>
+                <div class="stat-label">Critical</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon yellow"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ high_count }}</div>
+                <div class="stat-label">High</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon cyan"><i class="bi bi-exclamation-circle"></i></div>
+            <div>
+                <div class="stat-value">{{ medium_count }}</div>
+                <div class="stat-label">Medium</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-info-circle"></i></div>
+            <div>
+                <div class="stat-value">{{ low_count }}</div>
+                <div class="stat-label">Low</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts Table -->
+<div class="ids-card">
+    <div class="ids-card-title"><i class="bi bi-bell-fill"></i> Alert Log ({{ total_count }} total)</div>
+    {% if alerts %}
+    <div class="ids-table-wrap">
+        <table class="table ids-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Attack Type</th>
+                    <th>Severity</th>
+                    <th>Confidence</th>
+                    <th>File</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                <tr id="alert-{{ alert.id }}">
+                    <td style="color:var(--text-muted);">{{ alert.id }}</td>
+                    <td style="font-weight:600;">{{ alert.attack_type|upper }}</td>
+                    <td><span class="badge-{{ alert.severity }}">{{ alert.severity|title }}</span></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <div class="ids-progress" style="width:60px;">
+                                <div class="ids-progress-bar" data-score="{{ alert.confidence_score }}" style="background:var(--danger);">
+                                </div>
+                            </div>
+                            <span style="font-size:11px;">{{ alert.confidence_score|floatformat:2 }}</span>
+                        </div>
+                    </td>
+                    <td style="font-size:12px;color:var(--text-muted);">{{ alert.traffic_file.filename|truncatechars:18 }}</td>
+                    <td>
+                        {% if alert.is_acknowledged %}
+                        <span class="badge-completed">Acknowledged</span>
+                        {% else %}
+                        <span class="badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:11px;color:var(--text-muted);">{{ alert.created_at|date:"M d, H:i" }}</td>
+                    <td>
+                        {% if not alert.is_acknowledged %}
+                        <button onclick="acknowledgeAlert(this.dataset.id)" data-id="{{ alert.id }}" class="btn-ids-outline"
+                            style="padding:4px 12px;font-size:11px;" title="Acknowledge">
+                            <i class="bi bi-check-lg"></i>
+                        </button>
+                        {% else %}
+                        <span style="font-size:11px;color:var(--text-muted);">✓ Done</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:60px;color:var(--text-muted);">
+        <i class="bi bi-shield-check" style="font-size:48px;display:block;margin-bottom:12px;color:var(--success)"></i>
+        <h5 style="color:var(--text-primary);">All Clear!</h5>
+        No security alerts have been generated yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.ids-progress-bar[data-score]').forEach(bar => {
+            bar.style.width = (parseFloat(bar.dataset.score) * 100) + '%';
+        });
+    });
+
+    function acknowledgeAlert(id) {
+        fetch(`/alerts/acknowledge/${id}/`, {
+            method: 'GET',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+        }).then(r => r.json()).then(data => {
+            if (data.status === 'ok') {
+                const row = document.getElementById(`alert-${id}`);
+                if (row) {
+                    row.querySelector('.badge-pending')?.outerHTML && (row.querySelector('td:last-child').innerHTML = '<span style="font-size:11px;color:var(--text-muted);">✓ Done</span>');
+                    row.querySelectorAll('td')[5].innerHTML = '<span class="badge-completed">Acknowledged</span>';
+                    row.querySelectorAll('td')[7].innerHTML = '<span style="font-size:11px;color:var(--text-muted);">✓ Done</span>';
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

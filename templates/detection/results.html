@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Detection Results — AI-IDS{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+        <h1 class="page-title"><i class="bi bi-table me-2" style="color:var(--accent)"></i>Detection Results</h1>
+        <p class="page-subtitle">{{ traffic_file.filename }} · {{ traffic_file.uploaded_at|date:"M d Y, H:i" }}</p>
+    </div>
+    <a href="{% url 'detection:upload' %}" class="btn-ids-outline"><i class="bi bi-arrow-left me-1"></i>Back</a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-rows"></i></div>
+            <div>
+                <div class="stat-value">{{ total }}</div>
+                <div class="stat-label">Total Rows</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-bug-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ attack_count }}</div>
+                <div class="stat-label">Attacks</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+            <div>
+                <div class="stat-value">{{ normal_count }}</div>
+                <div class="stat-label">Normal</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon yellow"><i class="bi bi-percent"></i></div>
+            <div>
+                <div class="stat-value">{% if total %}{% widthratio attack_count total 100 %}%{% else %}—{% endif %}
+                </div>
+                <div class="stat-label">Attack Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Table -->
+<div class="ids-card">
+    <div class="ids-card-title" style="justify-content:space-between;display:flex;">
+        <span><i class="bi bi-list-check"></i> Row-Level Results <span
+                style="font-weight:400;font-size:11px;color:var(--text-muted)">(showing first 200)</span></span>
+        <span class="badge-{{ traffic_file.status }}">{{ traffic_file.status|title }}</span>
+    </div>
+    {% if results %}
+    <div class="ids-table-wrap">
+        <table class="table ids-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Classification</th>
+                    <th>Attack Type</th>
+                    <th>Confidence</th>
+                    <th>Model</th>
+                    <th style="text-align: right;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td style="color:var(--text-muted);">{{ r.row_index }}</td>
+                    <td>
+                        {% if r.is_attack %}
+                        <span class="badge-attack"><i class="bi bi-exclamation-triangle-fill me-1"></i>Attack</span>
+                        {% else %}
+                        <span class="badge-normal"><i class="bi bi-check-circle-fill me-1"></i>Normal</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-weight:500;">{{ r.predicted_label|upper }}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="ids-progress" style="width:80px;">
+                                {% if r.is_attack %}
+                                <div class="ids-progress-bar" data-score="{{ r.confidence_score }}" style="background:var(--danger);"></div>
+                                {% else %}
+                                <div class="ids-progress-bar" data-score="{{ r.confidence_score }}" style="background:var(--success);"></div>
+                                {% endif %}
+                            </div>
+                            <span style="font-size:12px;">{{ r.confidence_score|floatformat:2 }}</span>
+                        </div>
+                    </td>
+                    <td style="color:var(--text-muted);font-size:12px;">{{ r.model_used }}</td>
+                    <td style="text-align: right;">
+                        {% if r.is_attack %}
+                        <a href="{% url 'detection:explain' r.id %}" class="btn-ids-outline" style="font-size: 11px; padding: 4px 10px;">
+                            <i class="bi bi-info-circle me-1"></i> Explain
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--text-muted);">
+        <i class="bi bi-exclamation-circle" style="font-size:32px;display:block;margin-bottom:8px;"></i>
+        No results available. File status: <strong>{{ traffic_file.status }}</strong>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.ids-progress-bar[data-score]').forEach(bar => {
+            bar.style.width = (parseFloat(bar.dataset.score) * 100) + '%';
+        });
+    });
+</script>
+{% endblock %}

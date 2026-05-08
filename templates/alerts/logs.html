@@ -1,0 +1,33 @@
+﻿{% extends 'base.html' %}
+{% block title %}System Logs - AI-IDS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="bi bi-journal-text me-2" style="color:var(--accent2)"></i>System Logs</h1>
+    <p class="page-subtitle">Last 100 system activity records</p>
+</div>
+<div class="ids-card">
+    <div class="ids-card-title"><i class="bi bi-terminal"></i> Activity Log</div>
+    {% if logs %}
+    <div class="ids-table-wrap">
+        <table class="table ids-table">
+            <thead><tr><th>Time</th><th>Level</th><th>User</th><th>Message</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="font-size:11px;color:var(--text-muted);white-space:nowrap;">{{ log.created_at|date:"N j, H:i:s" }}</td>
+                <td>{% if log.level == 'ERROR' %}<span class="badge-attack">ERROR</span>{% elif log.level == 'WARNING' %}<span class="badge-medium">WARN</span>{% else %}<span class="badge-normal">INFO</span>{% endif %}</td>
+                <td style="font-size:12px;color:var(--text-muted);">{{ log.user.username|default:"system" }}</td>
+                <td style="font-size:12px;font-family:monospace;">{{ log.message }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--text-muted);">
+        <i class="bi bi-journal" style="font-size:32px;display:block;margin-bottom:8px;"></i>
+        No log entries yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
